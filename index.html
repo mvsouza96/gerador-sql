@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="description" content="Gerador de scripts T-SQL para Microsoft SQL Server no padrao ERP. Executa 100% no navegador.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1d21'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' text-anchor='middle' fill='%232dd4bf'%3ETS%3C/text%3E%3C/svg%3E">
+<title>Gerador SQL</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap');
+
+:root{
+  --bg:#f2f5f6;
+  --bg-line:#e4eaec;
+  --panel:#ffffff;
+  --panel-2:#f6f9fa;
+  --sunken:#eef3f4;
+  --border:#d3dcdf;
+  --border-soft:#e3eaec;
+  --text:#0f1d21;
+  --text-dim:#546367;
+  --text-faint:#8b9a9e;
+  --accent:#0d8f83;
+  --accent-2:#0369a1;
+  --accent-ink:#ffffff;
+  --accent-wash:rgba(13,143,131,.08);
+  --danger:#c0392f;
+  --danger-wash:rgba(192,57,47,.09);
+  --warn:#9a6207;
+  --warn-wash:rgba(154,98,7,.10);
+  --ok:#0d8f83;
+  --console:#08120f;
+  --console-line:#16241f;
+  --console-text:#dcece7;
+  --kw:#5eead4;
+  --str:#fcd34d;
+  --num:#7dd3fc;
+  --ident:#e2e8e6;
+  --cmt:#5c7871;
+  --ph:#fb923c;
+  --shadow:0 1px 2px rgba(15,29,33,.05), 0 10px 28px -18px rgba(15,29,33,.35);
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1114;
+    --bg-line:#0f181c;
+    --panel:#111c20;
+    --panel-2:#162328;
+    --sunken:#0c1518;
+    --border:#25373d;
+    --border-soft:#1c2c31;
+    --text:#e2eced;
+    --text-dim:#93a6ab;
+    --text-faint:#647a80;
+    --accent:#2dd4bf;
+    --accent-2:#38bdf8;
+    --accent-ink:#04211e;
+    --accent-wash:rgba(45,212,191,.10);
+    --danger:#f87171;
+    --danger-wash:rgba(248,113,113,.12);
+    --warn:#fbbf24;
+    --warn-wash:rgba(251,191,36,.12);
+    --ok:#2dd4bf;
+    --console:#05100d;
+    --console-line:#12211c;
+    --shadow:0 1px 0 rgba(255,255,255,.02), 0 12px 32px -18px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1114;
+  --bg-line:#0f181c;
+  --panel:#111c20;
+  --panel-2:#162328;
+  --sunken:#0c1518;
+  --border:#25373d;
+  --border-soft:#1c2c31;
+  --text:#e2eced;
+  --text-dim:#93a6ab;
+  --text-faint:#647a80;
+  --accent:#2dd4bf;
+  --accent-2:#38bdf8;
+  --accent-ink:#04211e;
+  --accent-wash:rgba(45,212,191,.10);
+  --danger:#f87171;
+  --danger-wash:rgba(248,113,113,.12);
+  --warn:#fbbf24;
+  --warn-wash:rgba(251,191,36,.12);
+  --ok:#2dd4bf;
+  --console:#05100d;
+  --console-line:#12211c;
+  --shadow:0 1px 0 rgba(255,255,255,.02), 0 12px 32px -18px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  background:
+    linear-gradient(var(--bg-line) 1px, transparent 1px) 0 -1px/100% 30px,
+    var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  font-size:14px;
+  line-height:1.5;
+}
+.shell{max-width:1400px;margin:0 auto;padding:20px 20px 56px}
+
+/* ---------- topbar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding-bottom:16px;margin-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+.mark{
+  width:38px;height:38px;flex:none;border-radius:9px;
+  background:var(--text);color:var(--bg);
+  display:grid;place-items:center;
+  font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:700;font-size:15px;
+  letter-spacing:-.02em;
+}
+.wordmark h1{
+  margin:0;font-family:'IBM Plex Sans Condensed',sans-serif;
+  font-size:18px;font-weight:700;letter-spacing:.01em;line-height:1.15;
+}
+.wordmark p{
+  margin:1px 0 0;font-size:11.5px;color:var(--text-faint);
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;
+}
+.topbar .spacer{margin-left:auto}
+.ver{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;letter-spacing:.06em;
+  color:var(--text-faint);border:1px solid var(--border);border-radius:5px;padding:2px 6px;align-self:center}
+.tbtn{
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--border);border-radius:8px;
+  padding:7px 12px;color:var(--text);font:inherit;font-size:12.5px;font-weight:500;
+}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn svg{width:15px;height:15px}
+.tbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+
+/* ---------- layout ---------- */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1040px){.cols{grid-template-columns:1fr}}
+.right{position:sticky;top:16px}
+@media(max-width:1040px){.right{position:static}}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  margin-bottom:14px;
+}
+.card:last-child{margin-bottom:0}
+.card-head{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;background:var(--panel-2);
+  border-bottom:1px solid var(--border-soft);
+}
+.card-head h2{
+  margin:0;font-family:'IBM Plex Sans Condensed',sans-serif;
+  font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--text-dim);
+}
+.card-head .tag{
+  margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  color:var(--text-faint);letter-spacing:.03em;
+}
+.card-body{padding:14px}
+.stack{display:flex;flex-direction:column;gap:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
+
+label.f{display:flex;flex-direction:column;gap:5px}
+.f > .lbl,.lbl{
+  font-family:'IBM Plex Sans Condensed',sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-dim);
+}
+.hint{font-size:11.5px;color:var(--text-faint);line-height:1.45}
+.hint code,code{font-family:'IBM Plex Mono',monospace;font-size:.92em;color:var(--text-dim)}
+
+input[type=text],input[type=number],select,textarea{
+  width:100%;background:var(--sunken);border:1px solid var(--border);
+  border-radius:8px;padding:8px 11px;color:var(--text);
+  font:inherit;font-size:13px;
+}
+textarea{font-family:'IBM Plex Mono',monospace;font-size:12px;resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+select{
+  appearance:none;cursor:pointer;padding-right:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b9a9e' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+
+/* ---------- command segmented ---------- */
+.seg{display:flex;gap:0;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--sunken)}
+.seg div{
+  flex:1;text-align:center;cursor:pointer;user-select:none;
+  padding:9px 4px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;
+  color:var(--text-dim);letter-spacing:.04em;border-right:1px solid var(--border);
+  transition:background .12s,color .12s;
+}
+.seg div:last-child{border-right:none}
+.seg div:hover{color:var(--text);background:var(--accent-wash)}
+.seg div.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.seg div.on.risk{background:var(--danger);color:#fff}
+@media(max-width:560px){.seg{flex-wrap:wrap}.seg div{flex:1 0 33%;border-bottom:1px solid var(--border)}}
+
+/* ---------- source tabs ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:13px}
+.tabs button{
+  background:none;border:none;cursor:pointer;font:inherit;font-size:12.5px;font-weight:500;
+  color:var(--text-faint);padding:7px 12px;border-bottom:2px solid transparent;margin-bottom:-1px;
+}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+
+.drop{
+  border:1.5px dashed var(--border);border-radius:9px;padding:20px 14px;text-align:center;
+  cursor:pointer;background:var(--sunken);
+}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-wash)}
+.drop svg{width:26px;height:26px;color:var(--accent);margin-bottom:6px}
+.drop b{display:block;font-size:13px;font-weight:600;margin-bottom:2px}
+.drop small{color:var(--text-faint);font-size:11px}
+.filetag{
+  display:none;align-items:center;gap:9px;margin-top:11px;padding:8px 11px;
+  background:var(--accent-wash);border:1px solid var(--border-soft);border-radius:8px;font-size:12.5px;
+}
+.filetag.show{display:flex}
+.filetag .meta{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-dim)}
+.xbtn{background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:17px;line-height:1;padding:0 2px}
+.xbtn:hover{color:var(--danger)}
+
+/* ---------- data grid ---------- */
+.gridwrap{
+  margin-top:12px;border:1px solid var(--border);border-radius:9px;
+  overflow:auto;max-height:260px;background:var(--sunken);
+}
+table.dg{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+table.dg th{
+  position:sticky;top:0;z-index:2;background:var(--panel-2);
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;
+  text-align:left;padding:7px 9px;color:var(--text-dim);white-space:nowrap;
+  border-bottom:1px solid var(--border);border-right:1px solid var(--border-soft);
+}
+table.dg th.rn,table.dg td.rn{
+  width:34px;text-align:right;color:var(--text-faint);
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  background:var(--panel-2);position:sticky;left:0;z-index:1;
+}
+table.dg th.rn{z-index:3}
+table.dg td{
+  padding:0;border-bottom:1px solid var(--border-soft);border-right:1px solid var(--border-soft);
+  font-variant-numeric:tabular-nums;
+}
+table.dg td.rn{padding:5px 7px}
+table.dg td input{
+  width:100%;min-width:90px;background:transparent;border:none;border-radius:0;
+  padding:5px 9px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);
+}
+table.dg td input:focus{box-shadow:inset 0 0 0 2px var(--accent);border-radius:0}
+.gridbar{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.mini{
+  background:var(--sunken);border:1px solid var(--border);border-radius:7px;
+  padding:4px 9px;font:inherit;font-size:11.5px;color:var(--text-dim);cursor:pointer;
+}
+.mini:hover{border-color:var(--accent);color:var(--accent)}
+.count{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint)}
+
+/* ---------- columns ---------- */
+.colhead{
+  display:grid;grid-template-columns:26px 1fr 132px 30px 26px;gap:8px;align-items:center;
+  padding:0 10px 6px;font-family:'IBM Plex Sans Condensed',sans-serif;
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);
+}
+.collist{border:1px solid var(--border);border-radius:9px;background:var(--sunken);max-height:290px;overflow:auto}
+.colrow{
+  display:grid;grid-template-columns:26px 1fr 132px 30px 26px;gap:8px;align-items:center;
+  padding:6px 10px;border-bottom:1px solid var(--border-soft);
+}
+.colrow:last-child{border-bottom:none}
+.colrow.pk{background:var(--accent-wash)}
+.colrow input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0}
+.colrow .nm{
+  background:transparent;border:none;padding:2px 0;
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:500;
+}
+.colrow .nm:focus{box-shadow:none;border-bottom:1px solid var(--accent);border-radius:0}
+.colrow select{padding:4px 24px 4px 8px;font-size:11px;font-family:'IBM Plex Mono',monospace;background-position:right 8px center}
+.pkbtn{
+  background:none;border:1px solid transparent;border-radius:6px;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.05em;
+  color:var(--text-faint);padding:3px 4px;
+}
+.pkbtn.on{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.pkbtn:hover{border-color:var(--accent);color:var(--accent)}
+.pkbtn.on:hover{color:var(--accent-ink)}
+.empty{padding:22px 14px;text-align:center;color:var(--text-faint);font-size:12px;line-height:1.6}
+
+/* ---------- chave de negócio ---------- */
+.keylist{border:1px solid var(--border);border-radius:9px;background:var(--sunken);max-height:190px;overflow:auto}
+.keyrow{display:flex;align-items:center;gap:9px;padding:6px 11px;border-bottom:1px solid var(--border-soft);font-size:12.5px;cursor:pointer}
+.keyrow:last-child{border-bottom:none}
+.keyrow input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:0;flex:none}
+.keyrow .nm{font-family:'IBM Plex Mono',monospace;font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.keyrow .tp{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-faint)}
+.keyrow.seq{opacity:.5}
+.card-head .tag.alerta{color:var(--danger);font-weight:600;letter-spacing:.02em}
+.seqbox{background:var(--accent-wash);border:1px solid var(--border-soft);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--text-dim);line-height:1.5}
+.seqbox code{color:var(--accent)}
+.descarte{
+  margin-top:10px;background:var(--warn-wash);border:1px solid transparent;border-radius:9px;
+  padding:9px 11px;font-size:12.5px;color:var(--warn);line-height:1.5;
+}
+.descarte b{color:var(--warn)}
+
+/* ---------- switches ---------- */
+.sw{
+  display:flex;align-items:flex-start;gap:9px;font-size:12.5px;cursor:pointer;
+  background:var(--sunken);border:1px solid var(--border-soft);border-radius:8px;padding:8px 10px;
+}
+.sw:hover{border-color:var(--border)}
+.sw input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;margin:1px 0 0;flex:none}
+.sw span{color:var(--text-dim);line-height:1.35}
+.sw span b{color:var(--text);font-weight:600}
+.sw.guard{background:var(--danger-wash);border-color:transparent}
+.sw.guard input{accent-color:var(--danger)}
+.swgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:520px){.swgrid{grid-template-columns:1fr}}
+
+details.fold{border-top:1px solid var(--border-soft);padding-top:11px}
+details.fold summary{
+  cursor:pointer;font-family:'IBM Plex Sans Condensed',sans-serif;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);
+  list-style:none;display:flex;align-items:center;gap:7px;
+}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::before{content:'▸';color:var(--accent);font-size:11px}
+details.fold[open] summary::before{content:'▾'}
+details.fold > div{padding-top:11px}
+
+.gen{
+  width:100%;padding:12px;border:none;border-radius:9px;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink);
+  font-family:'IBM Plex Sans Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;
+}
+.gen:hover{filter:brightness(1.08)}
+.gen:active{transform:translateY(1px)}
+.gen.risk{background:var(--danger);color:#fff}
+
+/* ---------- console ---------- */
+.console{background:var(--console);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.chead{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;
+  background:var(--console-line);border-bottom:1px solid rgba(255,255,255,.06);
+}
+.chead .path{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8fa8a0;letter-spacing:.02em}
+.chead .badge{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  color:var(--kw);border:1px solid rgba(94,234,212,.35);border-radius:5px;padding:2px 6px;
+}
+.cacts{margin-left:auto;display:flex;gap:6px}
+.cacts button{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:7px;
+  color:#cfe0da;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.cacts button:hover{border-color:var(--kw);color:#fff}
+.cacts button svg{width:13px;height:13px}
+.cacts button.done{border-color:var(--kw);color:var(--kw)}
+
+.alerts{display:flex;flex-direction:column}
+.alert{
+  display:flex;gap:9px;align-items:flex-start;padding:9px 13px;font-size:12.5px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.alert b{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;flex:none;padding-top:1px}
+.alert.err{background:rgba(192,57,47,.16);color:#ffc9c4}
+.alert.err b{color:#ff9a91}
+.alert.warn{background:rgba(154,98,7,.18);color:#f6ddb0}
+.alert.warn b{color:#f5c563}
+
+.sqlscroll{max-height:min(64vh,640px);overflow:auto}
+pre.sql{
+  margin:0;padding:14px 16px;
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.7;
+  color:var(--console-text);white-space:pre;tab-size:2;min-height:180px;
+}
+pre.sql .kw{color:var(--kw);font-weight:600}
+pre.sql .str{color:var(--str)}
+pre.sql .num{color:var(--num)}
+pre.sql .cmt{color:var(--cmt);font-style:italic}
+pre.sql .ph{color:var(--ph)}
+.cfoot{
+  display:flex;gap:16px;flex-wrap:wrap;padding:8px 13px;
+  background:var(--console-line);border-top:1px solid rgba(255,255,255,.06);
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#7e968f;letter-spacing:.03em;
+}
+.cfoot span b{color:#cfe0da;font-weight:600}
+
+/* ---------- history / presets ---------- */
+.hist{display:flex;flex-direction:column;gap:7px}
+.hitem{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:var(--sunken);border:1px solid var(--border-soft);border-radius:8px;
+  cursor:pointer;text-align:left;font:inherit;color:var(--text);width:100%;
+}
+.hitem:hover{border-color:var(--accent)}
+.hitem .cmd{
+  font-family:'IBM Plex Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.06em;
+  padding:2px 6px;border-radius:5px;background:var(--accent-wash);color:var(--accent);flex:none;
+}
+.hitem .cmd.del{background:var(--danger-wash);color:var(--danger)}
+.hitem .tb{font-family:'IBM Plex Mono',monospace;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hitem .when{margin-left:auto;font-size:10.5px;color:var(--text-faint);flex:none;font-variant-numeric:tabular-nums}
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(70px);
+  background:var(--text);color:var(--bg);padding:10px 18px;border-radius:9px;
+  font-size:13px;font-weight:600;z-index:60;opacity:0;pointer-events:none;
+  transition:transform .28s cubic-bezier(.16,1,.3,1),opacity .28s;
+  box-shadow:0 12px 30px -8px rgba(0,0,0,.5);
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.foot{
+  margin-top:22px;padding-top:14px;border-top:1px solid var(--border);
+  font-size:11.5px;color:var(--text-faint);line-height:1.7;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="topbar">
+    <div class="mark">TS</div>
+    <div class="wordmark">
+      <h1>Gerador SQL</h1>
+      <p>Microsoft SQL Server &middot; T-SQL &middot; execução local no navegador</p>
+    </div>
+    <span class="ver">v1.1.0</span>
+    <div class="spacer"></div>
+    <button class="tbtn" id="presetSave">Salvar preset</button>
+    <select id="presetPick" style="width:auto;min-width:150px;font-size:12.5px;padding:7px 30px 7px 11px;background:var(--panel)">
+      <option value="">Presets salvos…</option>
+    </select>
+    <button class="tbtn" id="themeBtn">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <span id="themeLabel">Tema</span>
+    </button>
+  </div>
+
+  <div class="cols">
+
+    <!-- ============ ESQUERDA ============ -->
+    <div>
+
+      <div class="card">
+        <div class="card-head"><h2>Comando e destino</h2><span class="tag" id="destTag">dbo.&lt;tabela&gt;</span></div>
+        <div class="card-body stack">
+          <div>
+            <div class="lbl" style="margin-bottom:6px">Operação</div>
+            <div class="seg" id="seg">
+              <div class="on" data-t="SELECT">SELECT</div>
+              <div data-t="INSERT">INSERT</div>
+              <div data-t="UPDATE">UPDATE</div>
+              <div data-t="DELETE">DELETE</div>
+              <div data-t="CREATE">CREATE</div>
+            </div>
+          </div>
+          <div class="grid3">
+            <label class="f"><span class="lbl">Schema</span><input type="text" id="schema" value="dbo"></label>
+            <label class="f"><span class="lbl">Prefixo</span><input type="text" id="prefix" placeholder="ex: TB_"></label>
+            <label class="f"><span class="lbl">Tabela</span><input type="text" id="table" placeholder="PRODUTO"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Dados de origem</h2><span class="tag" id="srcTag">nenhum</span></div>
+        <div class="card-body">
+          <div class="tabs" id="tabs">
+            <button class="on" data-p="paste">Colar</button>
+            <button data-p="file">Planilha</button>
+            <button data-p="manual">Só estrutura</button>
+          </div>
+
+          <div id="p-paste">
+            <label class="f">
+              <span class="lbl">Cole a tabela</span>
+              <textarea id="pasteArea" rows="6" placeholder="CODIGO&#9;DESCRICAO&#9;PRECO&#10;1001&#9;Parafuso M6&#9;2,40&#10;1002&#9;Arruela lisa&#9;0,85"></textarea>
+            </label>
+            <div class="gridbar">
+              <span class="hint">Aceita Excel colado (TAB), CSV, ponto-e-vírgula, JSON e tabela Markdown.</span>
+              <button class="mini" id="parsePaste" style="margin-left:auto">Interpretar</button>
+            </div>
+          </div>
+
+          <div id="p-file" style="display:none">
+            <div class="drop" id="drop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+              <b>Clique ou arraste a planilha</b>
+              <small>.xlsx &middot; .csv &middot; .txt &mdash; a primeira linha vira o cabeçalho</small>
+            </div>
+            <input type="file" id="fileInput" accept=".xlsx,.csv,.txt,.tsv" hidden>
+            <div class="filetag" id="fileTag">
+              <span id="fileName" style="font-family:'IBM Plex Mono',monospace;font-size:12px"></span>
+              <span class="meta" id="fileMeta"></span>
+              <button class="xbtn" id="fileClear" title="Remover">&times;</button>
+            </div>
+            <div id="sheetWrap" style="display:none;margin-top:11px">
+              <label class="f"><span class="lbl">Aba</span><select id="sheetSel"></select></label>
+            </div>
+          </div>
+
+          <div id="p-manual" style="display:none">
+            <p class="hint" style="margin:0">Sem dados: as colunas abaixo geram o comando com marcadores <code>&lt;COLUNA&gt;</code> prontos para parametrizar.</p>
+          </div>
+
+          <div id="gridBox" style="display:none">
+            <div class="gridwrap" id="gridWrap"></div>
+            <div class="gridbar">
+              <button class="mini" id="addRow">+ linha</button>
+              <button class="mini" id="clearRows">Limpar dados</button>
+              <span class="count" id="gridCount"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Colunas</h2>
+          <span class="tag" style="margin-left:auto;display:flex;gap:6px">
+            <button class="mini" id="addCol">+ coluna</button>
+            <button class="mini" id="allOn">todas</button>
+            <button class="mini" id="allOff">nenhuma</button>
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="colhead"><span></span><span>Nome</span><span>Tipo</span><span>PK</span><span></span></div>
+          <div class="collist" id="colList"></div>
+          <p class="hint" style="margin:9px 0 0">A coluna <b>PK</b> monta o <code>WHERE</code> dos comandos gerados linha a linha e a chave primária no <code>CREATE TABLE</code>.</p>
+        </div>
+      </div>
+
+      <div class="card" id="seqCard">
+        <div class="card-head"><h2>Sequencial e duplicidade</h2><span class="tag" id="seqTag"></span></div>
+        <div class="card-body stack">
+
+          <div class="grid2">
+            <label class="f">
+              <span class="lbl">Como a chave é numerada</span>
+              <select id="seqMode">
+                <option value="identity">IDENTITY — o banco numera</option>
+                <option value="identity_insert">IDENTITY — gravar o ID da planilha</option>
+                <option value="max1">MAX + 1 calculado no script</option>
+                <option value="none">Sem tratamento</option>
+              </select>
+            </label>
+            <label class="f">
+              <span class="lbl">Coluna numerada (a que recebe o ID)</span>
+              <select id="seqCol"></select>
+            </label>
+          </div>
+
+          <div class="seqbox" id="seqHint"></div>
+
+          <label class="sw"><input type="checkbox" id="dupOn" checked><span><b>Não inserir se já existir</b> — confere pela chave de negócio antes de gravar, então o script pode rodar duas vezes sem duplicar</span></label>
+
+          <div id="dupBox">
+            <div class="lbl" style="margin-bottom:6px">Chave de negócio — outra coluna, não a numerada</div>
+            <div class="keylist" id="keyList"></div>
+            <p class="hint" style="margin:7px 0 0">Precisa ser o que identifica o registro no documento — série, tipo, número, CNPJ — e não a coluna numerada: o ID dela só nasce no momento do INSERT, então não há o que conferir.</p>
+            <div class="descarte" id="dupAviso" style="display:none"></div>
+            <label class="sw" style="margin-top:10px"><input type="checkbox" id="dupSelf" checked><span><b>Ignorar repetições dentro da própria planilha</b> — se a mesma chave aparecer duas vezes na carga, só a primeira entra</span></label>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card" id="filterCard">
+        <div class="card-head"><h2>Filtro</h2></div>
+        <div class="card-body stack">
+          <label class="f" id="whereWrap">
+            <span class="lbl">Condição WHERE</span>
+            <textarea id="where" rows="2" placeholder="STATUS = 'A' AND VL_TOTAL &gt; 100"></textarea>
+            <span class="hint">Só a condição, sem a palavra <code>WHERE</code>.</span>
+          </label>
+          <div class="grid2" id="selOpts">
+            <label class="f"><span class="lbl">TOP (linhas)</span><input type="number" id="top" min="0" placeholder="todas"></label>
+            <label class="f"><span class="lbl">ORDER BY</span><input type="text" id="order" placeholder="CODIGO DESC"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Padrões do script</h2></div>
+        <div class="card-body stack">
+          <div class="swgrid">
+            <label class="sw guard"><input type="checkbox" id="optGuard" checked><span><b>Exigir WHERE</b> em UPDATE e DELETE</span></label>
+            <label class="sw"><input type="checkbox" id="optTran" checked><span><b>Transação</b> com TRY / CATCH e ROLLBACK</span></label>
+            <label class="sw"><input type="checkbox" id="optAudit" checked><span><b>Auditoria</b> automática nos campos padrão</span></label>
+            <label class="sw"><input type="checkbox" id="optHeader" checked><span><b>Cabeçalho</b> do script com data e origem</span></label>
+            <label class="sw"><input type="checkbox" id="optRowcount"><span><b>Conferência</b> de @@ROWCOUNT após execução</span></label>
+            <label class="sw"><input type="checkbox" id="optExists"><span><b>IF NOT EXISTS</b> antes do CREATE TABLE</span></label>
+          </div>
+
+          <details class="fold">
+            <summary>Campos de auditoria</summary>
+            <div class="grid2">
+              <label class="f"><span class="lbl">Data de inclusão</span><input type="text" id="fldDtIns" value="DT_CRIACAO"></label>
+              <label class="f"><span class="lbl">Usuário de inclusão</span><input type="text" id="fldUsrIns" value="USR_CRIACAO"></label>
+              <label class="f"><span class="lbl">Data de alteração</span><input type="text" id="fldDtUpd" value="DT_ATUALIZACAO"></label>
+              <label class="f"><span class="lbl">Usuário de alteração</span><input type="text" id="fldUsrUpd" value="USR_ATUALIZACAO"></label>
+            </div>
+            <p class="hint" style="margin:10px 0 0">Preenchidos com <code>GETDATE()</code> e <code>SUSER_SNAME()</code>. Deixe um campo vazio para não incluí-lo.</p>
+          </details>
+
+          <details class="fold">
+            <summary>Formatação do T-SQL</summary>
+            <div class="swgrid">
+              <label class="sw"><input type="checkbox" id="optBrackets" checked><span>Colchetes <code>[ ]</code> nos identificadores</span></label>
+              <label class="sw"><input type="checkbox" id="optN" checked><span>Prefixo <code>N''</code> em texto Unicode</span></label>
+              <label class="sw"><input type="checkbox" id="optGo" checked><span>Separar lotes com <code>GO</code></span></label>
+              <label class="sw"><input type="checkbox" id="optBatch" checked><span>INSERT em lote de até 1000 linhas</span></label>
+              <label class="sw" style="grid-column:1/-1"><input type="checkbox" id="optNullTexto"><span>Tratar a palavra <code>NULL</code> da planilha como valor nulo, e não como texto</span></label>
+                </div>
+          </details>
+
+          <button class="gen" id="genBtn">Gerar script</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ============ DIREITA ============ -->
+    <div class="right">
+      <div class="console">
+        <div class="chead">
+          <span class="badge">T-SQL</span>
+          <span class="path" id="filePath">script.sql</span>
+          <div class="cacts">
+            <button id="copyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copiar</button>
+            <button id="dlBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>Baixar</button>
+          </div>
+        </div>
+        <div class="alerts" id="alerts"></div>
+        <div class="sqlscroll"><pre class="sql" id="sqlOut"><span class="cmt">-- Gerador SQL &middot; Microsoft SQL Server</span>
+<span class="cmt">-- 1. escolha a operação e informe a tabela</span>
+<span class="cmt">-- 2. cole os dados, envie a planilha ou monte as colunas</span>
+<span class="cmt">-- 3. clique em "Gerar script"</span></pre></div>
+        <div class="cfoot">
+          <span>linhas <b id="stLines">0</b></span>
+          <span>comandos <b id="stCmds">0</b></span>
+          <span>caracteres <b id="stChars">0</b></span>
+          <span id="stTable">&mdash;</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-head"><h2>Histórico</h2><span class="tag"><button class="mini" id="histClear">limpar</button></span></div>
+        <div class="card-body"><div class="hist" id="histList"></div></div>
+      </div>
+
+      <div class="foot">
+        Tudo roda no seu navegador &mdash; nenhuma linha da planilha sai desta máquina.<br>
+        Revise o script antes de executar em produção, principalmente <code>UPDATE</code> e <code>DELETE</code>.<br>
+        <span style="opacity:.75">Gerador SQL &middot; versão pública</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+
+/* armazenamento local (presets, histórico, tema) */
+const store = (function(){
+  const K="gerador-sql.";
+  return {
+    get(k,d){ try{ const v=localStorage.getItem(K+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+    set(k,v){ try{ localStorage.setItem(K+k,JSON.stringify(v)); }catch(e){} }
+  };
+})();
+
+/* ===================== estado ===================== */
+let cols = [];        // {name,type,inc,pk}
+let rows = [];        // array de objetos
+let cmd  = "SELECT";
+let source = "paste";
+let plain = "";
+let wb = null;        // {names:[], sheets:{name:aoa}}
+
+const TYPES = ["INT","BIGINT","SMALLINT","DECIMAL(18,2)","DECIMAL(18,4)","MONEY","BIT","DATE","DATETIME","DATETIME2(3)","UNIQUEIDENTIFIER","CHAR(1)","VARCHAR(50)","VARCHAR(255)","NVARCHAR(50)","NVARCHAR(100)","NVARCHAR(255)","NVARCHAR(MAX)"];
+
+/* ===================== tema ===================== */
+const SUN = '<path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.36 6.36l-.7-.7M6.34 6.34l-.7-.7m12.72 0l-.7.7M6.34 17.66l-.7.7M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>';
+const MOON = '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+function prefersDark(){ return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; }
+function applyTheme(t){
+  if(t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+  const dark = t ? t === "dark" : prefersDark();
+  $("themeIcon").innerHTML = dark ? SUN : MOON;
+  $("themeLabel").textContent = dark ? "Claro" : "Escuro";
+}
+applyTheme(store.get("theme", null));
+$("themeBtn").onclick = () => {
+  const dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme")==="dark" : prefersDark();
+  const next = dark ? "light" : "dark";
+  applyTheme(next); store.set("theme", next);
+};
+
+/* ===================== operação ===================== */
+$("seg").addEventListener("click", e => {
+  const d = e.target.closest("[data-t]"); if(!d) return;
+  [...$("seg").children].forEach(c => c.classList.remove("on","risk"));
+  d.classList.add("on");
+  cmd = d.dataset.t;
+  if(cmd==="DELETE") d.classList.add("risk");
+  $("genBtn").classList.toggle("risk", cmd==="DELETE");
+  $("whereWrap").style.display = ["SELECT","UPDATE","DELETE"].includes(cmd) ? "" : "none";
+  $("selOpts").style.display = cmd==="SELECT" ? "" : "none";
+  $("filterCard").style.display = ["SELECT","UPDATE","DELETE"].includes(cmd) ? "" : "none";
+  $("seqCard").style.display = ["INSERT","CREATE"].includes(cmd) ? "" : "none";
+  updateTags();
+});
+
+/* ===================== abas de origem ===================== */
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-p]"); if(!b) return;
+  [...$("tabs").children].forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); source = b.dataset.p;
+  ["paste","file","manual"].forEach(p => $("p-"+p).style.display = p===source ? "" : "none");
+});
+
+/* ===================== identificadores ===================== */
+const clean = s => String(s??"").trim().replace(/\s+/g,"_").replace(/[^\w$#]/g,"");
+function wrap(n){
+  const s = String(n).trim();
+  return $("optBrackets").checked ? "["+s.replace(/]/g,"]]")+"]" : s;
+}
+function tableName(){
+  const p = clean($("prefix").value);
+  const t = clean($("table").value) || "TABELA";
+  return p ? p+t : t;
+}
+function fullTable(){ return wrap(clean($("schema").value)||"dbo")+"."+wrap(tableName()); }
+function updateTags(){
+  $("destTag").textContent = (clean($("schema").value)||"dbo")+"."+tableName();
+  $("stTable").textContent = cmd+" · "+(clean($("schema").value)||"dbo")+"."+tableName();
+}
+["schema","prefix","table"].forEach(id => $(id).addEventListener("input", updateTags));
+
+/* ===================== parsing de texto ===================== */
+function splitLine(line, sep){
+  const out=[]; let cur="", q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(q){
+      if(ch==='"'){ if(line[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=ch;
+    } else if(ch==='"' && cur===""){ q=true; }
+    else if(ch===sep){ out.push(cur); cur=""; }
+    else cur+=ch;
+  }
+  out.push(cur); return out;
+}
+function guessSep(text){
+  const l = text.split(/\r?\n/).find(x=>x.trim()) || "";
+  const counts = {"\t":(l.match(/\t/g)||[]).length, ";":(l.match(/;/g)||[]).length, ",":(l.match(/,/g)||[]).length, "|":(l.match(/\|/g)||[]).length};
+  return Object.keys(counts).reduce((a,b)=>counts[b]>counts[a]?b:a, "\t");
+}
+function parseText(text){
+  const t = text.trim();
+  if(!t) return null;
+  // JSON
+  if(t[0]==="[" || t[0]==="{"){
+    try{
+      let j = JSON.parse(t);
+      if(!Array.isArray(j)) j=[j];
+      if(j.length && typeof j[0]==="object"){
+        const keys=[...new Set(j.flatMap(o=>Object.keys(o)))];
+        return { headers:keys, data:j.map(o=>keys.map(k=>o[k]??null)) };
+      }
+    }catch(e){/* segue como texto */}
+  }
+  let lines = t.split(/\r?\n/).filter(l=>l.trim());
+  const sep = guessSep(t);
+  // tabela markdown
+  if(sep==="|"){
+    lines = lines.filter(l=>!/^\s*\|?[\s:|-]+\|?\s*$/.test(l))
+                 .map(l=>l.replace(/^\s*\|/,"").replace(/\|\s*$/,""));
+  }
+  const cells = lines.map(l=>splitLine(l,sep).map(v=>v.trim()));
+  const headers = cells[0].map((h,i)=> clean(h) || ("COLUNA_"+(i+1)));
+  return { headers, data:cells.slice(1) };
+}
+
+/* ===================== leitor XLSX (zip + deflate nativo) ===================== */
+async function inflate(buf){
+  const ds = new DecompressionStream("deflate-raw");
+  const ab = await new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(ab);
+}
+async function readZip(arrayBuffer){
+  const u8 = new Uint8Array(arrayBuffer), dv = new DataView(arrayBuffer);
+  let eocd = -1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--){
+    if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  }
+  if(eocd<0) throw new Error("zip inválido");
+  const n = dv.getUint16(eocd+10,true);
+  let off = dv.getUint32(eocd+16,true);
+  const files = {};
+  for(let k=0;k<n;k++){
+    const method = dv.getUint16(off+10,true);
+    const csize  = dv.getUint32(off+20,true);
+    const nlen   = dv.getUint16(off+28,true);
+    const elen   = dv.getUint16(off+30,true);
+    const clen   = dv.getUint16(off+32,true);
+    const lho    = dv.getUint32(off+42,true);
+    const name   = new TextDecoder().decode(u8.subarray(off+46, off+46+nlen));
+    const lnlen  = dv.getUint16(lho+26,true), lelen = dv.getUint16(lho+28,true);
+    const start  = lho+30+lnlen+lelen;
+    const raw    = u8.subarray(start, start+csize);
+    files[name]  = { method, raw };
+    off += 46+nlen+elen+clen;
+  }
+  const out = {};
+  for(const [name,f] of Object.entries(files)){
+    if(!/\.(xml|rels)$/i.test(name)) continue;
+    const bytes = f.method===0 ? f.raw : await inflate(f.raw);
+    out[name] = new TextDecoder("utf-8").decode(bytes);
+  }
+  return out;
+}
+const colLetters = ref => (ref.match(/^[A-Z]+/)||["A"])[0];
+const colIndex = letters => [...letters].reduce((a,c)=>a*26 + (c.charCodeAt(0)-64), 0) - 1;
+const serialToDate = n => new Date(Math.round((n-25569)*86400000));
+
+async function readXlsx(arrayBuffer){
+  const xml = await readZip(arrayBuffer);
+  const P = new DOMParser();
+  const doc = s => s ? P.parseFromString(s,"application/xml") : null;
+
+  // strings compartilhadas
+  const ss = [];
+  const sd = doc(xml["xl/sharedStrings.xml"]);
+  if(sd) sd.querySelectorAll("si").forEach(si=>{
+    ss.push([...si.querySelectorAll("t")].map(t=>t.textContent).join(""));
+  });
+
+  // estilos -> quais índices são data
+  const dateStyles = new Set();
+  const st = doc(xml["xl/styles.xml"]);
+  if(st){
+    const custom = {};
+    st.querySelectorAll("numFmt").forEach(f=>custom[f.getAttribute("numFmtId")]=f.getAttribute("formatCode")||"");
+    const isDateFmt = id => {
+      const i = +id;
+      if((i>=14&&i<=22)||(i>=45&&i<=47)) return true;
+      const c = custom[id]; return !!c && /[dmyhs]/i.test(c.replace(/\[[^\]]*\]/g,"")) && /(yy|dd|mmm|hh)/i.test(c);
+    };
+    const xfs = st.querySelector("cellXfs");
+    if(xfs) [...xfs.querySelectorAll("xf")].forEach((xf,i)=>{
+      if(isDateFmt(xf.getAttribute("numFmtId")||"0")) dateStyles.add(i);
+    });
+  }
+
+  // relação nome da aba -> arquivo
+  const rels = {};
+  const rd = doc(xml["xl/_rels/workbook.xml.rels"]);
+  if(rd) rd.querySelectorAll("Relationship").forEach(r=>rels[r.getAttribute("Id")]=r.getAttribute("Target").replace(/^\/?xl\//,"").replace(/^\//,""));
+  const wd = doc(xml["xl/workbook.xml"]);
+  const names = [], targets = {};
+  if(wd) wd.querySelectorAll("sheet").forEach(s=>{
+    const nm = s.getAttribute("name");
+    const rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+    names.push(nm);
+    targets[nm] = "xl/" + (rels[rid] || ("worksheets/sheet"+names.length+".xml"));
+  });
+
+  const sheets = {};
+  for(const nm of names){
+    const s = doc(xml[targets[nm]]); if(!s){ sheets[nm]=[]; continue; }
+    const aoa = [];
+    s.querySelectorAll("row").forEach(r=>{
+      const arr = [];
+      r.querySelectorAll("c").forEach(c=>{
+        const ref = c.getAttribute("r")||"";
+        const idx = ref ? colIndex(colLetters(ref)) : arr.length;
+        const t = c.getAttribute("t");
+        let v = null;
+        if(t==="inlineStr"){ v = [...c.querySelectorAll("t")].map(x=>x.textContent).join(""); }
+        else {
+          const vn = c.querySelector("v");
+          const raw = vn ? vn.textContent : null;
+          if(raw!==null){
+            if(t==="s") v = ss[+raw] ?? "";
+            else if(t==="str" || t==="e") v = raw;
+            else if(t==="b") v = raw==="1";
+            else{
+              const num = parseFloat(raw);
+              const sIdx = c.getAttribute("s");
+              v = (sIdx!==null && dateStyles.has(+sIdx) && !isNaN(num)) ? serialToDate(num) : num;
+            }
+          }
+        }
+        arr[idx] = v;
+      });
+      aoa.push(arr);
+    });
+    sheets[nm] = aoa;
+  }
+  return { names, sheets };
+}
+
+/* ===================== ingestão ===================== */
+function ingest(headers, data, meta){
+  const hs = headers.map((h,i)=> clean(h) || ("COLUNA_"+(i+1)));
+  rows = data.filter(r => r.some(v => v!==null && v!==undefined && String(v).trim()!==""))
+             .map(r => { const o={}; hs.forEach((h,i)=>o[h]= r[i]===undefined?null:r[i]); return o; });
+  cols = hs.map((h,i)=>({ name:h, type:detectType(h), inc:true, pk:i===0 }));
+  if(!$("table").value && meta && meta.table) $("table").value = clean(meta.table);
+  renderCols(); renderGrid(); updateTags(); renderSeq();
+  $("srcTag").textContent = rows.length+" linhas · "+hs.length+" colunas";
+  toast(rows.length+" linhas interpretadas.");
+}
+function detectType(key){
+  let maxLen=0, allInt=true, allNum=true, allDate=true, allBit=true, has=false;
+  for(const r of rows){
+    const v = r[key];
+    if(v===null||v===undefined||String(v).trim()==="") continue;
+    has=true;
+    if(v instanceof Date){ allInt=allNum=allBit=false; continue; }
+    const s = String(v).trim();
+    if(!/^(\d{2}[\/.-]\d{2}[\/.-]\d{4}|\d{4}-\d{2}-\d{2})([ T]\d{2}:\d{2}(:\d{2})?)?$/.test(s)) allDate=false;
+    if(!/^[01]$/.test(s) && typeof v!=="boolean") allBit=false;
+    const num = typeof v==="number" ? v : (/^-?\d{1,15}([.,]\d+)?$/.test(s) ? parseFloat(s.replace(",",".")) : NaN);
+    if(isNaN(num)){ allInt=false; allNum=false; maxLen=Math.max(maxLen,s.length); }
+    else if(!Number.isInteger(num)) allInt=false;
+  }
+  if(!has) return "NVARCHAR(255)";
+  if(allDate) return "DATETIME";
+  if(allBit) return "BIT";
+  if(allInt) return "INT";
+  if(allNum) return "DECIMAL(18,2)";
+  if(maxLen>4000) return "NVARCHAR(MAX)";
+  const len = Math.max(20, Math.min(4000, Math.ceil(maxLen*1.5/10)*10));
+  return "NVARCHAR("+len+")";
+}
+
+$("parsePaste").onclick = () => {
+  const r = parseText($("pasteArea").value);
+  if(!r){ toast("Cole algum conteúdo primeiro."); return; }
+  ingest(r.headers, r.data, null);
+};
+
+/* arquivo */
+const drop = $("drop"), fi = $("fileInput");
+drop.onclick = () => fi.click();
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop", e => { const f=e.dataTransfer.files[0]; if(f) handleFile(f); });
+fi.onchange = e => { const f=e.target.files[0]; if(f) handleFile(f); };
+$("fileClear").onclick = () => {
+  rows=[]; cols=[]; wb=null; fi.value="";
+  $("fileTag").classList.remove("show"); $("sheetWrap").style.display="none";
+  $("srcTag").textContent="nenhum"; renderCols(); renderGrid();
+};
+
+async function handleFile(file){
+  $("fileName").textContent = file.name;
+  $("fileMeta").textContent = (file.size/1024).toFixed(0)+" KB";
+  $("fileTag").classList.add("show");
+  try{
+    if(/\.xlsx$/i.test(file.name)){
+      if(typeof DecompressionStream === "undefined"){ toast("Este navegador não abre .xlsx aqui — salve como CSV."); return; }
+      wb = await readXlsx(await file.arrayBuffer());
+      if(!wb.names.length){ toast("Planilha sem abas."); return; }
+      $("sheetSel").innerHTML = wb.names.map(n=>'<option>'+n+'</option>').join("");
+      $("sheetWrap").style.display = wb.names.length>1 ? "" : "none";
+      loadSheet(wb.names[0]);
+    } else {
+      const txt = await file.text();
+      const r = parseText(txt);
+      if(!r){ toast("Arquivo vazio."); return; }
+      ingest(r.headers, r.data, { table:file.name.replace(/\.[^.]+$/,"") });
+    }
+  }catch(err){
+    console.error(err);
+    toast("Não consegui ler o arquivo. Tente salvar como CSV.");
+  }
+}
+function loadSheet(nm){
+  const aoa = (wb.sheets[nm]||[]).filter(r=>r && r.some(v=>v!==null&&v!==undefined&&String(v).trim()!==""));
+  if(!aoa.length){ toast('A aba "'+nm+'" está vazia.'); return; }
+  const width = Math.max(...aoa.map(r=>r.length));
+  const headers = Array.from({length:width}, (_,i)=> aoa[0][i]);
+  ingest(headers, aoa.slice(1).map(r=>Array.from({length:width},(_,i)=>r[i]??null)), { table:nm });
+}
+$("sheetSel").onchange = e => { if(wb) loadSheet(e.target.value); };
+
+/* ===================== grade editável ===================== */
+function renderGrid(){
+  const box = $("gridBox"), wrapEl = $("gridWrap");
+  if(!cols.length || !rows.length){ box.style.display="none"; wrapEl.innerHTML=""; return; }
+  box.style.display="";
+  const show = rows.slice(0,200);
+  const t = document.createElement("table"); t.className="dg";
+  const thead = document.createElement("thead"); const tr = document.createElement("tr");
+  tr.appendChild(el("th","rn","#"));
+  cols.forEach(c=>tr.appendChild(el("th",null,c.name)));
+  thead.appendChild(tr); t.appendChild(thead);
+  const tb = document.createElement("tbody");
+  show.forEach((r,ri)=>{
+    const row = document.createElement("tr");
+    row.appendChild(el("td","rn",String(ri+1)));
+    cols.forEach(c=>{
+      const td = document.createElement("td");
+      const inp = document.createElement("input");
+      inp.type="text";
+      inp.value = r[c.name] instanceof Date ? fmtDate(r[c.name]) : (r[c.name]??"");
+      inp.oninput = () => { r[c.name] = inp.value===""?null:inp.value; };
+      td.appendChild(inp); row.appendChild(td);
+    });
+    tb.appendChild(row);
+  });
+  t.appendChild(tb); wrapEl.innerHTML=""; wrapEl.appendChild(t);
+  $("gridCount").textContent = rows.length>200 ? "exibindo 200 de "+rows.length+" linhas" : rows.length+" linhas";
+}
+function el(tag, cls, txt){ const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
+$("addRow").onclick = () => {
+  if(!cols.length){ toast("Crie as colunas primeiro."); return; }
+  const o={}; cols.forEach(c=>o[c.name]=null); rows.push(o); renderGrid();
+  $("srcTag").textContent = rows.length+" linhas · "+cols.length+" colunas";
+};
+$("clearRows").onclick = () => { rows=[]; renderGrid(); $("srcTag").textContent="só estrutura"; };
+
+/* ===================== lista de colunas ===================== */
+function renderCols(){
+  const box = $("colList");
+  if(!cols.length){
+    box.innerHTML = '<div class="empty">Nenhuma coluna ainda.<br>Cole os dados, envie uma planilha ou use <b>+ coluna</b>.</div>';
+    return;
+  }
+  box.innerHTML="";
+  cols.forEach((c,i)=>{
+    const row = document.createElement("div");
+    row.className = "colrow"+(c.pk?" pk":"");
+
+    const cb = document.createElement("input");
+    cb.type="checkbox"; cb.checked=c.inc; cb.title="Incluir no comando";
+    cb.onchange = () => { c.inc=cb.checked; };
+
+    const nm = document.createElement("input");
+    nm.type="text"; nm.value=c.name; nm.className="nm"; nm.setAttribute("aria-label","Nome da coluna");
+    nm.oninput = () => {
+      const old=c.name, nv=nm.value;
+      rows.forEach(r=>{ if(old in r){ r[nv]=r[old]; if(nv!==old) delete r[old]; } });
+      c.name=nv;
+    };
+    nm.onblur = () => renderGrid();
+
+    const sel = document.createElement("select");
+    const opts = TYPES.includes(c.type)?TYPES:[c.type,...TYPES];
+    sel.innerHTML = opts.map(t=>'<option'+(t===c.type?" selected":"")+'>'+t+'</option>').join("");
+    sel.onchange = () => { c.type=sel.value; };
+    sel.setAttribute("aria-label","Tipo de dado");
+
+    const pk = document.createElement("button");
+    pk.className="pkbtn"+(c.pk?" on":""); pk.textContent="PK"; pk.title="Definir como chave";
+    pk.onclick = () => { cols.forEach(x=>x.pk=false); c.pk=true; renderCols(); };
+
+    const del = document.createElement("button");
+    del.className="xbtn"; del.textContent="×"; del.title="Remover coluna";
+    del.onclick = () => { cols.splice(i,1); renderCols(); renderGrid(); };
+
+    row.append(cb,nm,sel,pk,del); box.appendChild(row);
+  });
+}
+$("addCol").onclick = () => {
+  cols.push({name:"COLUNA_"+(cols.length+1), type:"NVARCHAR(255)", inc:true, pk:!cols.length});
+  renderCols();
+};
+$("allOn").onclick = () => { cols.forEach(c=>c.inc=true); renderCols(); };
+$("allOff").onclick = () => { cols.forEach(c=>c.inc=false); renderCols(); };
+
+/* ===================== formatação de valores ===================== */
+function fmtDate(d){
+  const p = n => String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+function val(v, type){
+  if(v===null||v===undefined||String(v).trim()==="") return "NULL";
+  if($("optNullTexto").checked && String(v).trim().toUpperCase()==="NULL") return "NULL";
+  const t = (type||"").toUpperCase();
+  if(v instanceof Date) return "'"+fmtDate(v)+"'";
+  if(t.startsWith("BIT")){
+    const s=String(v).trim().toLowerCase();
+    return (v===true||s==="1"||["sim","s","true","verdadeiro","yes","y"].includes(s))?"1":"0";
+  }
+  if(/^(INT|BIGINT|SMALLINT|TINYINT|DECIMAL|NUMERIC|MONEY|FLOAT|REAL)/.test(t)){
+    const n = typeof v==="number" ? v : parseFloat(String(v).trim().replace(/\.(?=\d{3}\b)/g,"").replace(",","."));
+    return isNaN(n) ? "NULL" : String(n);
+  }
+  if(/^(DATE|DATETIME|SMALLDATETIME|TIME)/.test(t)){
+    const s = String(v).trim();
+    const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(.*)$/);
+    return "'"+(br ? br[3]+"-"+br[2]+"-"+br[1]+(br[4]||"") : s)+"'";
+  }
+  const esc = String(v).replace(/'/g,"''");
+  return ($("optN").checked ? "N'" : "'")+esc+"'";
+}
+const auditFields = kind => {
+  const f=[];
+  if(kind==="ins"){
+    if(clean($("fldDtIns").value)) f.push([clean($("fldDtIns").value),"GETDATE()"]);
+    if(clean($("fldUsrIns").value)) f.push([clean($("fldUsrIns").value),"SUSER_SNAME()"]);
+  } else {
+    if(clean($("fldDtUpd").value)) f.push([clean($("fldDtUpd").value),"GETDATE()"]);
+    if(clean($("fldUsrUpd").value)) f.push([clean($("fldUsrUpd").value),"SUSER_SNAME()"]);
+  }
+  return f;
+};
+
+/* ===================== geradores ===================== */
+function genSelect(sel){
+  const list = sel.length ? sel.map(c=>wrap(c.name)).join(",\n       ") : "*";
+  const top = $("top").value ? "TOP ("+parseInt($("top").value)+") " : "";
+  let s = "SELECT "+top+list+"\n  FROM "+fullTable();
+  const w = $("where").value.trim(); if(w) s += "\n WHERE "+w;
+  const o = $("order").value.trim(); if(o) s += "\n ORDER BY "+o;
+  return s+";";
+}
+function genCreate(sel){
+  const pk = cols.find(c=>c.pk);
+  const audit = $("optAudit").checked;
+  const modo = seqMode(), seq = seqName();
+  const lines = sel.map(c=>{
+    const ident = (c.name === seq && (modo === "identity" || modo === "identity_insert")) ? " IDENTITY(1,1)" : "";
+    const nn = (c.pk || ident) ? " NOT NULL" : " NULL";
+    return "    "+wrap(c.name)+" "+c.type+ident+nn;
+  });
+  if(audit){
+    const push = (n,d,first) => {
+      const isDate = d === "GETDATE()";
+      const tp = isDate ? "DATETIME" : "NVARCHAR(128)";
+      let def = "";
+      if(first) def = " CONSTRAINT "+wrap("DF_"+tableName()+"_"+n)+" DEFAULT "+d;
+      lines.push("    "+wrap(n)+" "+tp+(first?" NOT NULL":" NULL")+def);
+    };
+    auditFields("ins").forEach(([n,d])=>push(n,d,true));
+    auditFields("upd").forEach(([n,d])=>push(n,d,false));
+  }
+  let body = lines.join(",\n");
+  if(pk) body += ",\n    CONSTRAINT "+wrap("PK_"+tableName())+" PRIMARY KEY CLUSTERED ("+wrap(pk.name)+")";
+  const chaveNeg = dupKeys();
+  if(chaveNeg.length && $("dupOn").checked)
+    body += ",\n    CONSTRAINT "+wrap("UQ_"+tableName()+"_"+chaveNeg.join("_"))+" UNIQUE ("+chaveNeg.map(wrap).join(", ")+")";
+  let s = "CREATE TABLE "+fullTable()+" (\n"+body+"\n);";
+  if($("optExists").checked){
+    s = "IF OBJECT_ID(N'"+(clean($("schema").value)||"dbo")+"."+tableName()+"', N'U') IS NULL\nBEGIN\n"+
+        s.split("\n").map(l=>"    "+l).join("\n")+"\nEND;";
+  }
+  return s;
+}
+function genInsert(sel){
+  const audit = $("optAudit").checked ? auditFields("ins") : [];
+  const modo  = seqMode();
+  const seq   = seqName();
+  const chave = dupKeys();
+  const confere = dupOn();
+  const limpaRepetidas = $("dupSelf").checked && rows.length > 0;
+
+  /* a coluna sequencial sai do INSERT quando quem numera é o banco ou o script */
+  const dados = (modo === "identity" || modo === "max1") ? sel.filter(c => c.name !== seq) : sel.slice();
+
+  /* forma simples: sem conferência, sem dedupe, sem MAX+1 */
+  const precisaSelect = confere || limpaRepetidas || modo === "max1";
+
+  const destino = (modo === "max1" ? [wrap(seq)] : [])
+                    .concat(dados.map(c => wrap(c.name)))
+                    .concat(audit.map(a => wrap(a[0])));
+
+  let out;
+
+  if(!precisaSelect){
+    /* ---- INSERT ... VALUES direto ---- */
+    const nomes = destino.join(", ");
+    if(!rows.length){
+      out = "INSERT INTO " + fullTable() + " (" + nomes + ")\nVALUES (" +
+            dados.map(c => "<" + c.name + ">").concat(audit.map(a => a[1])).join(", ") + ");";
+    } else if($("optBatch").checked){
+      const partes = [];
+      for(let i = 0; i < rows.length; i += 1000){
+        const tuplas = rows.slice(i, i + 1000).map(r =>
+          "    (" + dados.map(c => val(r[c.name], c.type)).concat(audit.map(a => a[1])).join(", ") + ")");
+        partes.push("INSERT INTO " + fullTable() + " (" + nomes + ")\nVALUES\n" + tuplas.join(",\n") + ";");
+      }
+      out = partes.join("\n\n");
+    } else {
+      out = rows.map(r => "INSERT INTO " + fullTable() + " (" + nomes + ") VALUES (" +
+            dados.map(c => val(r[c.name], c.type)).concat(audit.map(a => a[1])).join(", ") + ");").join("\n");
+    }
+  } else {
+    /* ---- INSERT ... SELECT a partir de uma tabela derivada ----
+       Permite conferir duplicidade com NOT EXISTS, descartar linhas
+       repetidas da própria carga e numerar com MAX + ROW_NUMBER. */
+    const colsOrigem = dados.map(c => wrap(c.name)).join(", ");
+
+    const expr = (modo === "max1" ? ["@Prox + ROW_NUMBER() OVER (ORDER BY (SELECT 1))"] : [])
+                   .concat(dados.map(c => "src." + wrap(c.name)))
+                   .concat(audit.map(a => a[1]));
+
+    const cond = chave.map(k => "t." + wrap(k) + " = src." + wrap(k)).join("\n                        AND ");
+
+    const monta = tuplas => {
+      let origem;
+      if(limpaRepetidas && chave.length){
+        origem = "     FROM (\n" +
+                 "           SELECT *, rn = ROW_NUMBER() OVER (PARTITION BY " +
+                       chave.map(wrap).join(", ") + " ORDER BY (SELECT 1))\n" +
+                 "             FROM (VALUES\n" + tuplas + "\n                  ) AS v (" + colsOrigem + ")\n" +
+                 "          ) AS src\n" +
+                 "    WHERE src.rn = 1";
+      } else {
+        origem = "     FROM (VALUES\n" + tuplas + "\n          ) AS src (" + colsOrigem + ")";
+      }
+      let sql = "INSERT INTO " + fullTable() + " (" + destino.join(", ") + ")\n" +
+                "   SELECT " + expr.join(",\n          ") + "\n" + origem;
+      if(confere){
+        sql += (limpaRepetidas && chave.length ? "\n      AND" : "\n    WHERE") +
+               " NOT EXISTS (SELECT 1\n                      FROM " + fullTable() + " AS t\n" +
+               "                     WHERE " + cond + ")";
+      }
+      return sql + ";";
+    };
+
+    if(!rows.length){
+      out = monta("              (" + dados.map(c => "<" + c.name + ">").join(", ") + ")");
+    } else {
+      const partes = [];
+      const lote = $("optBatch").checked ? 1000 : rows.length;
+      for(let i = 0; i < rows.length; i += lote){
+        partes.push(monta(rows.slice(i, i + lote).map(r =>
+          "              (" + dados.map(c => val(r[c.name], c.type)).join(", ") + ")").join(",\n")));
+      }
+      out = partes.join("\n\n");
+    }
+
+    if(modo === "max1"){
+      out = "DECLARE @Prox INT;\n\n" +
+            "-- lê o último número com lock, para outra sessão não pegar o mesmo\n" +
+            "SELECT @Prox = ISNULL(MAX(" + wrap(seq) + "), 0)\n" +
+            "  FROM " + fullTable() + " WITH (UPDLOCK, HOLDLOCK);\n\n" + out;
+    }
+  }
+
+  if(modo === "identity_insert"){
+    out = "SET IDENTITY_INSERT " + fullTable() + " ON;\n\n" + out +
+          "\n\nSET IDENTITY_INSERT " + fullTable() + " OFF;";
+  } else if(modo === "identity"){
+    out = "-- Se der erro 545 (\"Explicit value must be specified for identity column\"),\n" +
+          "-- esta sessão ficou com IDENTITY_INSERT ligado por um script anterior.\n" +
+          "-- Rode a linha abaixo, ou abra uma nova janela, e execute de novo:\n" +
+          "--   SET IDENTITY_INSERT " + fullTable() + " OFF;\n\n" + out;
+  }
+  return out;
+}
+function genUpdate(sel){
+  const audit = $("optAudit").checked ? auditFields("upd") : [];
+  const w = $("where").value.trim();
+  const pk = cols.find(c=>c.pk);
+  if(!rows.length){
+    const sets = sel.map(c=>wrap(c.name)+" = <"+c.name+">")
+                    .concat(audit.map(a=>wrap(a[0])+" = "+a[1]));
+    return "UPDATE "+fullTable()+"\n   SET "+sets.join(",\n       ")+"\n WHERE "+(w||"<CONDICAO>")+";";
+  }
+  const setCols = sel.filter(c=>!pk||c.name!==pk.name);
+  return rows.map(r=>{
+    const sets = setCols.map(c=>wrap(c.name)+" = "+val(r[c.name],c.type))
+                        .concat(audit.map(a=>wrap(a[0])+" = "+a[1]));
+    let cond = pk ? wrap(pk.name)+" = "+val(r[pk.name],pk.type) : (w||"<CONDICAO>");
+    if(pk && w) cond += " AND "+w;
+    return "UPDATE "+fullTable()+"\n   SET "+sets.join(",\n       ")+"\n WHERE "+cond+";";
+  }).join("\n\n");
+}
+function genDelete(){
+  const w = $("where").value.trim();
+  const pk = cols.find(c=>c.pk);
+  if(!rows.length || !pk) return "DELETE FROM "+fullTable()+"\n WHERE "+(w||"<CONDICAO>")+";";
+  const chunks=[];
+  for(let i=0;i<rows.length;i+=500){
+    const list = rows.slice(i,i+500).map(r=>val(r[pk.name],pk.type)).join(", ");
+    let s = "DELETE FROM "+fullTable()+"\n WHERE "+wrap(pk.name)+" IN ("+list+")";
+    if(w) s += "\n   AND "+w;
+    chunks.push(s+";");
+  }
+  return chunks.join("\n\n");
+}
+
+/* =========================================================
+   SEQUENCIAL E DUPLICIDADE
+   Numeração da chave e conferência por chave de negócio.
+   ========================================================= */
+const seqMode  = () => $("seqMode").value;
+const seqName  = () => $("seqCol").value;
+const dupKeys  = () => [...document.querySelectorAll("#keyList input:checked")].map(i=>i.dataset.col)
+                        .filter(n => cols.some(c=>c.name===n));
+const dupOn    = () => $("dupOn").checked && dupKeys().length > 0;
+
+function renderSeq(){
+  /* coluna da chave: mantém a escolha, senão usa a PK */
+  const keep = $("seqCol").value;
+  const pk = cols.find(c=>c.pk);
+  const atual = cols.some(c=>c.name===keep) ? keep : (pk ? pk.name : (cols[0] ? cols[0].name : ""));
+  $("seqCol").innerHTML = cols.map(c=>'<option value="'+esc(c.name)+'"'+(c.name===atual?" selected":"")+'>'+esc(c.name)+'</option>').join("")
+                          || '<option value="">— sem colunas —</option>';
+
+  /* lista da chave de negócio: preserva marcações, nunca marca a coluna sequencial */
+  const marcadas = new Set([...document.querySelectorAll("#keyList input:checked")].map(i=>i.dataset.col));
+  const primeira = !document.querySelector("#keyList input");
+  const box = $("keyList");
+  if(!cols.length){
+    box.innerHTML = '<div class="empty">Carregue os dados para escolher a chave.</div>';
+  } else {
+    box.innerHTML = "";
+    cols.forEach((c,i)=>{
+      const ehSeq = c.name === atual && seqMode() !== "none";
+      const lab = document.createElement("label");
+      lab.className = "keyrow" + (ehSeq ? " seq" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.dataset.col = c.name; cb.disabled = ehSeq;
+      /* na primeira montagem, sugere a primeira coluna que não é a sequencial */
+      const semNenhuma = marcadas.size === 0;
+      const sugerida = seqMode()==="none" ? 0 : cols.findIndex(x=>x.name!==atual);
+      cb.checked = ehSeq ? false
+                 : ((primeira || semNenhuma) ? sugerida === i : marcadas.has(c.name));
+      cb.onchange = atualizaSeqTag;
+      const nm = document.createElement("span"); nm.className="nm"; nm.textContent=c.name;
+      const rotulos = {identity:"numerado pelo banco", identity_insert:"numerado pelo banco", max1:"numerado pelo script"};
+      const tp = document.createElement("span"); tp.className="tp";
+      tp.textContent = ehSeq ? (rotulos[seqMode()] || "sequencial") : c.type;
+      if(ehSeq) lab.title = "Esta coluna não pode conferir duplicidade: o número só existe depois que a linha é gravada.";
+      lab.append(cb, nm, tp); box.appendChild(lab);
+    });
+  }
+
+  const dicas = {
+    identity:        "A coluna <code>"+esc(atual||"—")+"</code> sai de fora do INSERT: o banco atribui o próximo número. É a opção segura contra duplicidade de chave, porque dois usuários rodando o script ao mesmo tempo recebem números diferentes.",
+    identity_insert: "O ID que está na planilha é gravado, com <code>SET IDENTITY_INSERT ON/OFF</code> em volta. Use só para recompor registro que já tinha número — número repetido dá erro de chave.",
+    max1:            "O script lê <code>ISNULL(MAX("+esc(atual||"—")+"),0)</code> com <code>UPDLOCK, HOLDLOCK</code> e numera as linhas com <code>ROW_NUMBER()</code>. O lock impede que outra sessão pegue o mesmo número no intervalo. Para tabela que não é IDENTITY.",
+    none:            "Nenhum tratamento de numeração: a coluna entra no INSERT com o valor da planilha, como qualquer outra."
+  };
+  $("seqHint").innerHTML = dicas[seqMode()];
+  $("dupBox").style.display = $("dupOn").checked ? "" : "none";
+  atualizaSeqTag();
+}
+/* quantas linhas da planilha o dedupe descartaria com a chave atual */
+function descartadas(){
+  const k = dupKeys();
+  if(!k.length || !rows.length) return 0;
+  const vistas = new Set();
+  let fora = 0;
+  rows.forEach(r=>{
+    const assinatura = k.map(n => String(r[n] ?? "\u0000")).join("\u0001");
+    if(vistas.has(assinatura)) fora++; else vistas.add(assinatura);
+  });
+  return fora;
+}
+function avisoDescarte(){
+  const el = $("dupAviso");
+  if(!el) return;
+  const fora = $("dupSelf").checked ? descartadas() : 0;
+  if(!fora){ el.style.display = "none"; el.innerHTML = ""; return; }
+  el.style.display = "";
+  el.innerHTML = "<b>" + fora + " de " + rows.length + " linhas seriam descartadas</b> por repetirem a chave marcada. " +
+                 "Se a planilha não tem repetição de verdade, a chave está estreita demais — inclua as colunas que diferenciam essas linhas.";
+}
+function atualizaSeqTag(){
+  const k = dupKeys();
+  const modos = {identity:"IDENTITY", identity_insert:"IDENTITY_INSERT", max1:"MAX+1", none:"sem numeração"};
+  const tag = $("seqTag");
+  const confere = dupOn();
+  tag.textContent = modos[seqMode()] + (confere ? " · confere por " + k.join(" + ")
+                                                : " · não confere duplicidade");
+  tag.classList.toggle("alerta", !confere);
+  avisoDescarte();
+  tag.title = confere
+    ? "Antes de inserir, o script verifica se já existe registro com essa chave."
+    : "Nenhuma chave de negócio marcada: o script insere tudo. Rodar duas vezes duplica os registros.";
+}
+["seqMode","seqCol","dupOn","dupSelf"].forEach(id => $(id).addEventListener("change", renderSeq));
+
+/* ===================== montagem do script ===================== */
+function header(){
+  const d = new Date();
+  const p = n=>String(n).padStart(2,"0");
+  const stamp = p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes());
+  const src = rows.length ? rows.length+" linha(s) de dados" : "estrutura sem dados";
+  return "/* =========================================================\n"+
+         "   ERP · script gerado automaticamente (Gerador v1.1.0)\n"+
+         "   Operação : "+cmd+"\n"+
+         "   Tabela   : "+(clean($("schema").value)||"dbo")+"."+tableName()+"\n"+
+         "   Origem   : "+src+"\n"+
+         "   Gerado em: "+stamp+"\n"+
+         "   Revise antes de executar em produção.\n"+
+         "   ========================================================= */";
+}
+function build(){
+  const sel = cols.filter(c=>c.inc && c.name.trim());
+  const errs=[], warns=[];
+
+  if(!clean($("table").value)) errs.push(["TABELA","Informe o nome da tabela."]);
+  if(cmd!=="DELETE" && !sel.length) errs.push(["COLUNAS","Marque pelo menos uma coluna."]);
+  const w = $("where").value.trim();
+  const pk = cols.find(c=>c.pk);
+  if(["UPDATE","DELETE"].includes(cmd) && $("optGuard").checked && !w && !(rows.length && pk))
+    errs.push(["SEM FILTRO", cmd+" sem WHERE afeta a tabela inteira. Informe a condição, carregue dados com PK ou desligue a exigência."]);
+  if(cmd==="UPDATE" && rows.length && !pk) warns.push(["PK","Nenhuma coluna marcada como PK: o WHERE usará a condição digitada em todas as linhas."]);
+  if(cmd==="DELETE" && !rows.length && w) warns.push(["ATENÇÃO","DELETE por condição — confirme o alcance com um SELECT antes."]);
+  if(cmd==="CREATE" && !pk) warns.push(["PK","Tabela sem chave primária definida."]);
+  if(rows.length>5000) warns.push(["VOLUME",rows.length+" linhas: considere BULK INSERT ou executar em blocos."]);
+  if(cmd==="INSERT"){
+    if(seqMode()!=="none" && !seqName()) errs.push(["SEQUENCIAL","Escolha a coluna da chave sequencial."]);
+    if($("dupOn").checked && !dupKeys().length)
+      errs.push(["CHAVE DE NEGÓCIO","Marque a coluna (ou colunas) que identificam o registro — série, tipo, número do documento. A coluna numerada pelo banco não vale, porque o ID ainda não existe na conferência. Para inserir sem conferir, desligue \u201cNão inserir se já existir\u201d."]);
+    if(seqMode()==="identity" && sel.some(c=>c.name===seqName()))
+      warns.push(["IDENTITY","A coluna "+seqName()+" está marcada mas sai do INSERT: quem numera é o banco."]);
+    if(seqMode()==="identity_insert")
+      warns.push(["IDENTITY_INSERT","O ID da planilha será gravado. Número já existente derruba o script com erro de chave."]);
+    if(seqMode()==="max1" && !$("optTran").checked)
+      warns.push(["MAX+1","Sem transação, o lock do MAX cai antes do INSERT. Ligue a opção Transação."]);
+    const fora = $("dupSelf").checked ? descartadas() : 0;
+    if(fora)
+      warns.push(["DESCARTE", fora+" de "+rows.length+" linhas saem fora por repetirem a chave "+dupKeys().join(" + ")+". Confira se a planilha repete mesmo, ou se falta coluna na chave."]);
+    const textoNulo = !$("optNullTexto").checked && rows.some(r => cols.some(c => typeof r[c.name] === "string" && r[c.name].trim().toUpperCase() === "NULL"));
+    if(textoNulo)
+      warns.push(["TEXTO NULL","A planilha tem células com a palavra NULL escrita. Elas viram o texto 'NULL', não o valor nulo. Ligue a opção em Formatação do T-SQL se quiser convertê-las."]);
+    if(dupOn() && dupKeys().includes(seqName()) )
+      warns.push(["CHAVE","A coluna sequencial está na chave de negócio — ela ainda não existe na conferência."]);
+  }
+
+  if(errs.length) return { errs, warns, sql:null };
+
+  let body;
+  switch(cmd){
+    case "SELECT": body = genSelect(sel); break;
+    case "INSERT": body = genInsert(sel); break;
+    case "UPDATE": body = genUpdate(sel); break;
+    case "DELETE": body = genDelete(); break;
+    case "CREATE": body = genCreate(sel); break;
+  }
+
+  if($("optRowcount").checked && ["INSERT","UPDATE","DELETE"].includes(cmd)){
+    body += "\n\nPRINT CONCAT(N'Linhas afetadas: ', @@ROWCOUNT);";
+  }
+  if($("optTran").checked && cmd!=="SELECT"){
+    /* IDENTITY_INSERT é estado de SESSÃO: o ROLLBACK não o desliga.
+       Sem isto, um erro deixaria a janela travada para os próximos scripts. */
+    const destrava = (cmd==="INSERT" && seqMode()==="identity_insert")
+        ? "    SET IDENTITY_INSERT " + fullTable() + " OFF;\n"
+        : "";
+    body = "BEGIN TRY\n    BEGIN TRANSACTION;\n\n"+
+           body.split("\n").map(l=>l?"    "+l:l).join("\n")+
+           "\n\n    COMMIT TRANSACTION;\nEND TRY\nBEGIN CATCH\n"+
+           "    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n"+ destrava +
+           "    PRINT CONCAT(N'Erro ', ERROR_NUMBER(), N' na linha ', ERROR_LINE(), N': ', ERROR_MESSAGE());\n"+
+           "    THROW;\nEND CATCH;";
+  }
+  let sql = ($("optHeader").checked ? header()+"\n\n" : "") + body;
+  if($("optGo").checked) sql += "\nGO";
+  return { errs, warns, sql };
+}
+
+$("genBtn").onclick = () => {
+  const r = build();
+  $("alerts").innerHTML = [
+    ...r.errs.map(([t,m])=>'<div class="alert err"><b>'+t+'</b><span>'+esc(m)+'</span></div>'),
+    ...r.warns.map(([t,m])=>'<div class="alert warn"><b>'+t+'</b><span>'+esc(m)+'</span></div>')
+  ].join("");
+  if(!r.sql){
+    plain=""; $("sqlOut").innerHTML = '<span class="cmt">-- Corrija os pontos acima para gerar o script.</span>';
+    setStats(""); toast(r.errs[0][1]); return;
+  }
+  plain = r.sql;
+  $("sqlOut").innerHTML = highlight(r.sql);
+  $("filePath").textContent = tableName().toLowerCase()+"_"+cmd.toLowerCase()+".sql";
+  setStats(r.sql);
+  pushHistory();
+  toast("Script gerado.");
+};
+function setStats(sql){
+  $("stLines").textContent = sql ? sql.split("\n").length : 0;
+  $("stCmds").textContent = sql ? (sql.match(/;/g)||[]).length : 0;
+  $("stChars").textContent = sql ? sql.length.toLocaleString("pt-BR") : 0;
+  updateTags();
+}
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ===================== realce ===================== */
+const KW = ["SELECT","INSERT","INTO","VALUES","UPDATE","SET","DELETE","FROM","WHERE","AND","OR","NOT","IN","IS","NULL","CREATE","TABLE","ALTER","CONSTRAINT","PRIMARY","KEY","CLUSTERED","DEFAULT","TOP","ORDER","BY","GROUP","AS","GO","BEGIN","END","TRY","CATCH","TRANSACTION","COMMIT","ROLLBACK","THROW","IF","PRINT","CONCAT","GETDATE","SUSER_SNAME","OBJECT_ID","IDENTITY_INSERT","ON","OFF","EXISTS","INT","BIGINT","SMALLINT","TINYINT","DECIMAL","NUMERIC","MONEY","BIT","DATE","DATETIME","DATETIME2","VARCHAR","NVARCHAR","CHAR","MAX","UNIQUEIDENTIFIER","ERROR_NUMBER","ERROR_LINE","ERROR_MESSAGE","TRANCOUNT"];
+function highlight(code){
+  let s = esc(code);
+  const bag=[]; const keep = h => { bag.push(h); return "\u0000"+(bag.length-1)+"\u0001"; };
+  s = s.replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, m=>keep('<span class="cmt">'+m+'</span>'));
+  s = s.replace(/N?'(?:[^']|'')*'/g, m=>keep('<span class="str">'+m+'</span>'));
+  s = s.replace(/&lt;[A-Za-z0-9_$#]+&gt;/g, m=>keep('<span class="ph">'+m+'</span>'));
+  s = s.replace(/@@?[A-Za-z_]+/g, m=>keep('<span class="kw">'+m+'</span>'));
+  s = s.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, w => KW.includes(w.toUpperCase())?'<span class="kw">'+w+'</span>':w);
+  s = s.replace(/(?<![\w>\u0000])(\d+(?:\.\d+)?)(?![\w<]|\u0001)/g, '<span class="num">$1</span>');
+  return s.replace(/\u0000(\d+)\u0001/g,(_,i)=>bag[i]);
+}
+
+/* ===================== copiar / baixar ===================== */
+$("copyBtn").onclick = () => {
+  if(!plain){ toast("Gere o script primeiro."); return; }
+  navigator.clipboard.writeText(plain).then(()=>{
+    const b=$("copyBtn"); const html=b.innerHTML;
+    b.classList.add("done");
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Copiado';
+    setTimeout(()=>{b.classList.remove("done");b.innerHTML=html;},1600);
+  }, ()=>toast("O navegador bloqueou a cópia."));
+};
+$("dlBtn").onclick = () => {
+  if(!plain){ toast("Gere o script primeiro."); return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+plain],{type:"text/plain;charset=utf-8"}));
+  a.download=$("filePath").textContent;
+  a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ===================== presets e histórico ===================== */
+const IDS = ["schema","prefix","table","where","top","order","fldDtIns","fldUsrIns","fldDtUpd","fldUsrUpd","seqMode"];
+const FLAGS = ["dupOn","dupSelf","optNullTexto","optGuard","optTran","optAudit","optHeader","optRowcount","optExists","optBrackets","optN","optGo","optBatch"];
+function snapshot(){
+  const o={cmd,vals:{},flags:{},cols:cols.map(c=>({...c}))};
+  IDS.forEach(i=>o.vals[i]=$(i).value);
+  FLAGS.forEach(i=>o.flags[i]=$(i).checked);
+  o.chave = dupKeys();
+  return o;
+}
+function restore(o){
+  IDS.forEach(i=>{ if(o.vals[i]!==undefined) $(i).value=o.vals[i]; });
+  FLAGS.forEach(i=>{ if(o.flags[i]!==undefined) $(i).checked=o.flags[i]; });
+  const d=[...$("seg").children].find(x=>x.dataset.t===o.cmd);
+  if(d) d.click();
+  if(o.cols && o.cols.length){ cols=o.cols.map(c=>({...c})); renderCols(); renderGrid(); }
+  updateTags(); renderSeq();
+  if(o.chave) document.querySelectorAll("#keyList input").forEach(i=>{ i.checked = o.chave.indexOf(i.dataset.col) >= 0; });
+  atualizaSeqTag();
+}
+function renderPresets(){
+  const ps = store.get("presets",{});
+  const sel=$("presetPick");
+  sel.innerHTML = '<option value="">Presets salvos…</option>' +
+    Object.keys(ps).sort().map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join("") +
+    (Object.keys(ps).length?'<option value="__del">— excluir um preset…</option>':'');
+}
+$("presetSave").onclick = () => {
+  const suggested = tableName()+" · "+cmd;
+  const name = prompt("Nome do preset:", suggested);
+  if(!name) return;
+  const ps = store.get("presets",{}); ps[name]=snapshot(); store.set("presets",ps);
+  renderPresets(); $("presetPick").value=name; toast("Preset salvo.");
+};
+$("presetPick").onchange = e => {
+  const v=e.target.value; const ps=store.get("presets",{});
+  if(v==="__del"){
+    const name=prompt("Qual preset excluir?\n\n"+Object.keys(ps).join("\n"));
+    if(name && ps[name]){ delete ps[name]; store.set("presets",ps); renderPresets(); toast("Preset excluído."); }
+    e.target.value=""; return;
+  }
+  if(ps[v]){ restore(ps[v]); toast('Preset "'+v+'" aplicado.'); }
+};
+function pushHistory(){
+  const h = store.get("history",[]);
+  h.unshift({cmd, table:(clean($("schema").value)||"dbo")+"."+tableName(), at:Date.now(), snap:snapshot(), rows:rows.length});
+  store.set("history", h.slice(0,8)); renderHistory();
+}
+function renderHistory(){
+  const h = store.get("history",[]), box=$("histList");
+  if(!h.length){ box.innerHTML='<p class="hint" style="margin:0">Os scripts que você gerar aparecem aqui para reaproveitar a configuração.</p>'; return; }
+  box.innerHTML="";
+  h.forEach(it=>{
+    const b=document.createElement("button"); b.className="hitem";
+    b.innerHTML='<span class="cmd'+(it.cmd==="DELETE"?" del":"")+'">'+it.cmd+'</span>'+
+                '<span class="tb">'+esc(it.table)+'</span>'+
+                '<span class="when">'+ago(it.at)+'</span>';
+    b.onclick = () => { restore(it.snap); toast("Configuração restaurada."); };
+    box.appendChild(b);
+  });
+}
+function ago(ts){
+  const m=Math.round((Date.now()-ts)/60000);
+  if(m<1) return "agora";
+  if(m<60) return m+" min";
+  const h=Math.round(m/60); if(h<24) return h+" h";
+  return Math.round(h/24)+" d";
+}
+$("histClear").onclick = () => { store.set("history",[]); renderHistory(); };
+
+/* ===================== toast ===================== */
+let tT;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(tT); tT=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ===================== init ===================== */
+renderCols(); renderPresets(); renderHistory(); updateTags(); renderSeq();
+$("seqCard").style.display = "none";
+})();
+</script>
+</body>
+</html>
